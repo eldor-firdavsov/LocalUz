@@ -95,6 +95,7 @@ export default function ProfilePage() {
           color: profile?.avatar_text_color || 'var(--accent-text)',
         }}>{initials}</div>
         <div style={{ fontSize: 20, fontWeight: 500, marginTop: 10 }}>{name}</div>
+        <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>{profile?.email || user?.email}</div>
         <span className="tag tag-neutral" style={{ marginTop: 8, fontSize: 12, padding: '4px 12px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           {profile?.role === 'host' ? <><GraduationCap size={14} /> Host</> : <><Briefcase size={14} /> Tourist</>}
         </span>
