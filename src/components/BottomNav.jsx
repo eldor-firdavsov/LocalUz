@@ -36,7 +36,7 @@ export default function BottomNav() {
   ]
 
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav ">
       {items.map(item => (
         <div
           key={item.path}
