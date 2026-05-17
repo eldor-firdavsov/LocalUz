@@ -14,10 +14,39 @@ export function AuthProvider({ children }) {
       return
     }
 
+    // Auto-login logic
+    async function autoLogin() {
+      const email = 'static_tourist@localuz.com'
+      const password = 'password123'
+      
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) {
+        // Doesn't exist, create it
+        const { data: signUpData } = await supabase.auth.signUp({ email, password })
+        if (signUpData?.user) {
+          await supabase.from('profiles').insert({
+            id: signUpData.user.id,
+            full_name: 'Demo Tourist',
+            email: email,
+            role: 'tourist',
+            avatar_initials: 'DT'
+          }).catch(console.error)
+          fetchProfile(signUpData.user.id)
+        }
+      } else if (data?.user) {
+        fetchProfile(data.user.id)
+      } else {
+        setLoading(false)
+      }
+    }
+
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      if (session?.user) fetchProfile(session.user.id)
-      else setLoading(false)
+      if (session?.user) {
+        setUser(session.user)
+        fetchProfile(session.user.id)
+      } else {
+        autoLogin()
+      }
     }).catch((e) => {
       console.error('[AuthContext] getSession failed:', e)
       setLoading(false)
@@ -26,7 +55,7 @@ export function AuthProvider({ children }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
       if (session?.user) fetchProfile(session.user.id)
-      else { setProfile(null); setLoading(false) }
+      else autoLogin()
     })
 
     return () => subscription.unsubscribe()

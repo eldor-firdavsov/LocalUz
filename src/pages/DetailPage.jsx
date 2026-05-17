@@ -48,10 +48,25 @@ export default function DetailPage() {
   }, [id])
 
   async function handleMessage(hostId) {
-    if (!user || !hostId || !supabase) return
+    if (!user || !supabase) return
+    let targetHostId = hostId
+
     try {
-      const p1 = user.id < hostId ? user.id : hostId
-      const p2 = user.id < hostId ? hostId : user.id
+      if (!targetHostId) {
+        // Find any existing host in the database to act as the chat partner for demo activities
+        const { data: fallbackHost } = await supabase.from('profiles').select('id').eq('role', 'host').limit(1).single()
+        if (fallbackHost) {
+          targetHostId = fallbackHost.id
+        } else {
+          // If no hosts exist, just find any user
+          const { data: anyUser } = await supabase.from('profiles').select('id').neq('id', user.id).limit(1).single()
+          if (anyUser) targetHostId = anyUser.id
+          else return // No users exist
+        }
+      }
+
+      const p1 = user.id < targetHostId ? user.id : targetHostId
+      const p2 = user.id < targetHostId ? targetHostId : user.id
       const { data: existing } = await supabase.from('conversations').select('id').eq('participant_one', p1).eq('participant_two', p2).single()
       if (existing) { navigate(`/chat/${existing.id}`); return }
       const { data: newConv } = await supabase.from('conversations').insert({ participant_one: p1, participant_two: p2 }).select('id').single()
@@ -143,7 +158,7 @@ export default function DetailPage() {
               <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{h.bio}</div>
             </div>
           </div>
-          {item.host_id && item.host_id !== user?.id && (
+          {(!item.host_id || item.host_id !== user?.id) && (
             <button className="btn btn-outline" style={{ width: '100%', marginTop: 10, padding: '10px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
               onClick={() => handleMessage(item.host_id)}><MessageCircle size={18} /> Message host</button>
           )}
