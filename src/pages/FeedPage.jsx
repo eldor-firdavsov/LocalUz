@@ -76,7 +76,10 @@ export default function FeedPage() {
     <div className="page">
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 16px 0' }}>
-        <span style={{ fontSize: 22, fontWeight: 500 }}>LocalUz</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <img style={{ width: 30, height: 35 }} src="/localuzlogo.png" alt="" />
+          <span style={{ fontSize: 22, fontWeight: 500 }}>LocalUz</span>
+        </div>
         <div
           className="avatar"
           onClick={() => navigate('/profile')}
@@ -134,8 +137,8 @@ export default function FeedPage() {
         >
           <span style={{ flex: 1, fontSize: 13, color: 'var(--text-hint)' }}>Going somewhere? Find your people...</span>
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-            <circle cx="14" cy="14" r="13" fill="var(--accent)"/>
-            <path d="M14 18V10M10 14l4-4 4 4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle cx="14" cy="14" r="13" fill="var(--accent)" />
+            <path d="M14 18V10M10 14l4-4 4 4" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
       )}
