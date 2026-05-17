@@ -3,17 +3,22 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
-import { Briefcase, GraduationCap, MapPin, Users, Calendar, CheckCircle2 } from 'lucide-react'
+import { Briefcase, GraduationCap, MapPin, Users, Calendar, CheckCircle2, MessageCircle, Check } from 'lucide-react'
 
 export default function ProfilePage() {
   const { user, profile } = useAuth()
   const navigate = useNavigate()
   const [bookings, setBookings] = useState([])
+  const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState('bookings') // 'bookings' or 'requests'
 
   useEffect(() => {
-    if (user) fetchBookings()
-  }, [user])
+    if (user) {
+      fetchBookings()
+      if (profile?.role === 'host') fetchRequests()
+    }
+  }, [user, profile])
 
   async function fetchBookings() {
     setLoading(true)
@@ -27,6 +32,47 @@ export default function ProfilePage() {
       if (data) setBookings(data)
     } catch (e) { console.error('[Profile] bookings exception:', e) }
     setLoading(false)
+  }
+
+  async function fetchRequests() {
+    try {
+      const { data, error } = await supabase
+        .from('bookings')
+        .select(`*, user:user_id(full_name)`)
+        .eq('host_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+      if (error) console.error('[Profile] requests fetch:', error)
+      if (data) setRequests(data)
+    } catch (e) { console.error('[Profile] requests exception:', e) }
+  }
+
+  async function handleAccept(request) {
+    try {
+      const { error } = await supabase.from('bookings').update({ status: 'confirmed' }).eq('id', request.id)
+      if (error) throw error
+
+      if (request.item_type === 'activity' && !request.item_id.startsWith('static-')) {
+        await supabase.rpc('decrement_spots', { activity_id: request.item_id, decrement_by: request.people_count })
+      }
+      
+      // Remove from requests list
+      setRequests(prev => prev.filter(r => r.id !== request.id))
+    } catch (e) {
+      console.error('[Profile] accept error:', e)
+    }
+  }
+
+  async function handleMessage(touristId) {
+    if (!user || !touristId) return
+    try {
+      const p1 = user.id < touristId ? user.id : touristId
+      const p2 = user.id < touristId ? touristId : user.id
+      const { data: existing } = await supabase.from('conversations').select('id').eq('participant_one', p1).eq('participant_two', p2).single()
+      if (existing) { navigate(`/chat/${existing.id}`); return }
+      const { data: newConv } = await supabase.from('conversations').insert({ participant_one: p1, participant_two: p2 }).select('id').single()
+      if (newConv) navigate(`/chat/${newConv.id}`)
+    } catch (e) { console.error('[Profile] message error:', e) }
   }
 
   async function handleSignOut() {
@@ -75,11 +121,47 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* My Bookings */}
-      <div style={{ padding: '20px 16px 0' }}>
-        <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 10 }}>My bookings</div>
+      {/* Tabs for Hosts */}
+      {profile?.role === 'host' && (
+        <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', margin: '20px 16px 0' }}>
+          <button
+            onClick={() => setActiveTab('bookings')}
+            style={{ flex: 1, padding: '12px 0', background: 'none', border: 'none', borderBottom: activeTab === 'bookings' ? '2px solid var(--accent)' : '2px solid transparent', color: activeTab === 'bookings' ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 500, cursor: 'pointer' }}
+          >My Bookings</button>
+          <button
+            onClick={() => setActiveTab('requests')}
+            style={{ flex: 1, padding: '12px 0', background: 'none', border: 'none', borderBottom: activeTab === 'requests' ? '2px solid var(--accent)' : '2px solid transparent', color: activeTab === 'requests' ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+          >Requests {requests.length > 0 && <span style={{ background: 'var(--accent)', color: '#fff', fontSize: 10, padding: '2px 6px', borderRadius: 10 }}>{requests.length}</span>}</button>
+        </div>
+      )}
+
+      {/* Content */}
+      <div style={{ padding: profile?.role === 'host' ? '12px 16px 0' : '20px 16px 0' }}>
+        {profile?.role !== 'host' && <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 10 }}>My bookings</div>}
+        
         {loading ? (
           Array.from({ length: 2 }).map((_, i) => <div key={i} className="skeleton" style={{ height: 60, marginBottom: 10 }} />)
+        ) : activeTab === 'requests' ? (
+          requests.length === 0 ? (
+             <div style={{ fontSize: 13, color: 'var(--text-hint)', padding: '12px 0', textAlign: 'center' }}>No pending requests right now.</div>
+          ) : (
+            requests.map(r => (
+              <div className="card" key={r.id}>
+                <div style={{ fontSize: 14, fontWeight: 500 }}>{r.item_title}</div>
+                <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>Requested by: <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{r.user?.full_name || 'Tourist'}</span></div>
+                <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Users size={14} /> {r.people_count} {r.people_count === 1 ? 'person' : 'people'}
+                    {r.booking_date && <><span style={{ color: 'var(--text-hint)' }}>·</span><Calendar size={14} /> {r.booking_date}</>}
+                </div>
+                {r.special_requests && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, fontStyle: 'italic' }}>"{r.special_requests}"</div>}
+                
+                <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+                  <button className="btn btn-primary" style={{ flex: 1, padding: '8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }} onClick={() => handleAccept(r)}><Check size={16} /> Accept</button>
+                  <button className="btn btn-outline" style={{ flex: 1, padding: '8px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }} onClick={() => handleMessage(r.user_id)}><MessageCircle size={16} /> Message</button>
+                </div>
+              </div>
+            ))
+          )
         ) : bookings.length === 0 ? (
           <div style={{ fontSize: 13, color: 'var(--text-hint)', padding: '12px 0' }}>
             No bookings yet — explore activities!

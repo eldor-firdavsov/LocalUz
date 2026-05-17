@@ -47,6 +47,7 @@ export default function BookPage() {
     try {
       const { data, error: insertError } = await supabase.from('bookings').insert({
         user_id: user.id,
+        host_id: item.host_id || null, // For the host's notification queue
         item_id: id,
         item_type: type,
         item_title: item.title,
@@ -55,7 +56,7 @@ export default function BookPage() {
         special_requests: requests || null,
         total_price: total,
         booking_date: date || null,
-        status: 'confirmed',
+        status: 'pending', // Requests start as pending
       }).select().single()
 
       if (insertError) {
@@ -63,10 +64,6 @@ export default function BookPage() {
         setError('Booking failed. Please try again.')
         setSubmitting(false)
         return
-      }
-
-      if (type === 'activity' && !id.startsWith('static-')) {
-        await supabase.rpc('decrement_spots', { activity_id: id, decrement_by: people }).catch(e => console.error('[Book] rpc:', e))
       }
 
       navigate('/confirmation', { state: { booking: data, item } })

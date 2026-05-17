@@ -22,9 +22,13 @@ export default function ConfirmationPage() {
         <span style={{ color: 'var(--accent)', display: 'flex' }}><Check size={36} strokeWidth={3} /></span>
       </div>
 
-      <h1 style={{ fontSize: 22, fontWeight: 500, marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>Booking confirmed! <PartyPopper size={24} color="var(--accent)" /></h1>
+      <h1 style={{ fontSize: 22, fontWeight: 500, marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        {booking?.status === 'pending' ? 'Booking requested!' : 'Booking confirmed!'} <PartyPopper size={24} color="var(--accent)" />
+      </h1>
       <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 8, lineHeight: 1.5 }}>
-        You're all set. The host will contact you soon with the details.
+        {booking?.status === 'pending' 
+          ? "You're all set. The host will review your request and contact you soon." 
+          : "You're all set. The host will contact you soon with the details."}
       </p>
 
       {/* Summary Card */}
