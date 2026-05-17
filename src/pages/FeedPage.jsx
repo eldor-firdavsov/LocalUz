@@ -4,6 +4,7 @@ import BottomNav from '../components/BottomNav'
 import { ACTIVITIES, MASTERCLASSES, FILTER_CATEGORIES } from '../data'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { Search, Calendar, Users, MapPin, Star } from 'lucide-react'
 
 function normalizeActivity(a) {
   return {
@@ -147,7 +148,7 @@ export default function FeedPage() {
       <div style={{ padding: '0 12px' }}>
         {list.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px 16px', color: 'var(--text-hint)' }}>
-            <div style={{ fontSize: 32 }}>🔍</div>
+            <Search size={48} style={{ opacity: 0.5, margin: '0 auto' }} />
             <p style={{ marginTop: 12, fontSize: 14 }}>No {tab === 'activities' ? 'activities' : 'masterclasses'} in this category yet</p>
           </div>
         ) : tab === 'activities' ? (
@@ -169,9 +170,9 @@ export default function FeedPage() {
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 500, marginTop: 8 }}>{a.title}</div>
                 <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span>📅 {a.date_time}</span>
+                  <Calendar size={14} /> <span>{a.date_time}</span>
                   <span style={{ color: 'var(--text-hint)' }}>·</span>
-                  <span>👥 {a.spots_left} spots left</span>
+                  <Users size={14} /> <span>{a.spots_left} spots left</span>
                 </div>
                 <div style={{
                   fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 6,
@@ -193,10 +194,10 @@ export default function FeedPage() {
             <div className="card" key={m.id}>
               <span className={`tag ${m.tagClass}`}>{m.tag}</span>
               <div style={{ fontSize: 15, fontWeight: 500, marginTop: 8 }}>{m.title}</div>
-              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>📍 {m.location_name}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} /> {m.location_name}</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
                 <span style={{ fontSize: 13, fontWeight: 500 }}>{Number(m.price).toLocaleString()} UZS</span>
-                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>⭐ {m.rating}</span>
+                <span style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 4 }}><Star size={14} fill="currentColor" /> {m.rating}</span>
               </div>
               <button
                 className="btn btn-primary"

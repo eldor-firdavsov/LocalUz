@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { Eye, EyeOff, Briefcase, GraduationCap } from 'lucide-react'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -70,8 +71,8 @@ export default function RegisterPage() {
   }
 
   const roles = [
-    { key: 'tourist', emoji: '🧳', label: 'Tourist', sub: 'Explore & join activities' },
-    { key: 'host', emoji: '🎓', label: 'Host', sub: 'Share your skills & culture' },
+    { key: 'tourist', icon: <Briefcase size={28} />, label: 'Tourist', sub: 'Explore & join activities' },
+    { key: 'host', icon: <GraduationCap size={28} />, label: 'Host', sub: 'Share your skills & culture' },
   ]
 
   return (
@@ -97,7 +98,7 @@ export default function RegisterPage() {
               transition: 'all 0.15s',
             }}
           >
-            <div style={{ fontSize: 24 }}>{r.emoji}</div>
+            <div style={{ color: role === r.key ? 'var(--accent)' : 'var(--text-secondary)', display: 'flex', justifyContent: 'center', marginBottom: 6 }}>{r.icon}</div>
             <div style={{ fontSize: 14, fontWeight: 500, marginTop: 6, color: 'var(--text-primary)' }}>{r.label}</div>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>{r.sub}</div>
           </button>
@@ -122,8 +123,8 @@ export default function RegisterPage() {
           <label className="input-label">Password</label>
           <div className="input-wrapper">
             <input className="input" type={showPass ? 'text' : 'password'} placeholder="At least 6 characters" value={password} onChange={e => setPassword(e.target.value)} required minLength={6} />
-            <span className="input-icon-right" onClick={() => setShowPass(!showPass)}>
-              {showPass ? '🙈' : '👁'}
+            <span className="input-icon-right" onClick={() => setShowPass(!showPass)} style={{ display: 'flex', alignItems: 'center' }}>
+              {showPass ? <EyeOff size={20} color="var(--text-secondary)" /> : <Eye size={20} color="var(--text-secondary)" />}
             </span>
           </div>
         </div>

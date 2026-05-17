@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { Eye, EyeOff } from 'lucide-react'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -64,8 +65,8 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            <span className="input-icon-right" onClick={() => setShowPass(!showPass)}>
-              {showPass ? '🙈' : '👁'}
+            <span className="input-icon-right" onClick={() => setShowPass(!showPass)} style={{ display: 'flex', alignItems: 'center' }}>
+              {showPass ? <EyeOff size={20} color="var(--text-secondary)" /> : <Eye size={20} color="var(--text-secondary)" />}
             </span>
           </div>
         </div>

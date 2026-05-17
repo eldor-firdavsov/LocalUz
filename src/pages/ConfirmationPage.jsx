@@ -1,4 +1,5 @@
 import { useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { Check, Calendar, MapPin, Users, PartyPopper } from 'lucide-react'
 
 export default function ConfirmationPage() {
   const navigate = useNavigate()
@@ -18,10 +19,10 @@ export default function ConfirmationPage() {
         background: 'var(--accent-light)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>
-        <span style={{ fontSize: 32, color: 'var(--accent)', lineHeight: 1 }}>✓</span>
+        <span style={{ color: 'var(--accent)', display: 'flex' }}><Check size={36} strokeWidth={3} /></span>
       </div>
 
-      <h1 style={{ fontSize: 22, fontWeight: 500, marginTop: 20 }}>Booking confirmed! 🎉</h1>
+      <h1 style={{ fontSize: 22, fontWeight: 500, marginTop: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>Booking confirmed! <PartyPopper size={24} color="var(--accent)" /></h1>
       <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 8, lineHeight: 1.5 }}>
         You're all set. The host will contact you soon with the details.
       </p>
@@ -30,11 +31,11 @@ export default function ConfirmationPage() {
       {item && (
         <div className="card" style={{ textAlign: 'left', marginTop: 24 }}>
           <div style={{ fontSize: 14, fontWeight: 500 }}>{item.title}</div>
-          {item.date_time && <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>📅 {typeof item.date_time === 'string' ? item.date_time : ''}</div>}
-          {item.location_name && <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>📍 {item.location_name}</div>}
+          {item.date_time && <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}><Calendar size={14} /> {typeof item.date_time === 'string' ? item.date_time : ''}</div>}
+          {item.location_name && <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} /> {item.location_name}</div>}
           {booking?.people_count && (
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-              👥 {booking.people_count} {booking.people_count === 1 ? 'person' : 'people'}
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Users size={14} /> {booking.people_count} {booking.people_count === 1 ? 'person' : 'people'}
             </div>
           )}
           <div className="divider" style={{ margin: '10px 0' }} />

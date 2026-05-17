@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { Briefcase, GraduationCap, MapPin, Users, Calendar, CheckCircle2 } from 'lucide-react'
 
 export default function ProfilePage() {
   const { user, profile } = useAuth()
@@ -48,11 +49,11 @@ export default function ProfilePage() {
           color: profile?.avatar_text_color || 'var(--accent-text)',
         }}>{initials}</div>
         <div style={{ fontSize: 20, fontWeight: 500, marginTop: 10 }}>{name}</div>
-        <span className="tag tag-neutral" style={{ marginTop: 6, fontSize: 12, padding: '4px 12px' }}>
-          {profile?.role === 'host' ? 'Host 🎓' : 'Tourist 🧳'}
+        <span className="tag tag-neutral" style={{ marginTop: 8, fontSize: 12, padding: '4px 12px', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {profile?.role === 'host' ? <><GraduationCap size={14} /> Host</> : <><Briefcase size={14} /> Tourist</>}
         </span>
         {profile?.location && (
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>📍 {profile.location}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} /> {profile.location}</div>
         )}
         {profile?.bio && (
           <div style={{
@@ -89,16 +90,17 @@ export default function ProfilePage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 500 }}>{b.item_title || b.item_type}</div>
-                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
-                    👥 {b.people_count} {b.people_count === 1 ? 'person' : 'people'}
-                    {b.booking_date && ` · 📅 ${b.booking_date}`}
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Users size={14} /> {b.people_count} {b.people_count === 1 ? 'person' : 'people'}
+                    {b.booking_date && <><span style={{ color: 'var(--text-hint)' }}>·</span><Calendar size={14} /> {b.booking_date}</>}
                   </div>
-                  {b.item_location && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>📍 {b.item_location}</div>}
+                  {b.item_location && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} /> {b.item_location}</div>}
                 </div>
                 <span className="tag" style={{
                   background: b.status === 'confirmed' ? '#EAF3DE' : '#fdecea',
                   color: b.status === 'confirmed' ? '#27500A' : '#c0392b',
-                }}>✓ {b.status}</span>
+                  display: 'flex', alignItems: 'center', gap: 4
+                }}><CheckCircle2 size={12} /> {b.status}</span>
               </div>
             </div>
           ))

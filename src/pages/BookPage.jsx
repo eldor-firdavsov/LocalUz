@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { ACTIVITIES, MASTERCLASSES } from '../data'
+import { ArrowLeft, MapPin, Calendar } from 'lucide-react'
 
 export default function BookPage() {
   const { id } = useParams()
@@ -95,7 +96,7 @@ export default function BookPage() {
     <div className="page-no-nav" style={{ paddingBottom: 32 }}>
       {/* Header */}
       <div className="page-header">
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20 }}>←</button>
+        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-primary)' }}><ArrowLeft size={24} /></button>
         <span style={{ fontSize: 14, fontWeight: 500 }}>Book a spot</span>
         <div style={{ width: 24 }} />
       </div>
@@ -103,8 +104,8 @@ export default function BookPage() {
       {/* Summary Card */}
       <div className="card" style={{ margin: '16px 16px 0' }}>
         <div style={{ fontSize: 14, fontWeight: 500 }}>{item.title}</div>
-        {item.location_name && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>📍 {item.location_name}</div>}
-        {item.date_time && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>📅 {typeof item.date_time === 'string' ? item.date_time : new Date(item.date_time).toLocaleDateString()}</div>}
+        {item.location_name && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><MapPin size={14} /> {item.location_name}</div>}
+        {item.date_time && <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}><Calendar size={14} /> {typeof item.date_time === 'string' ? item.date_time : new Date(item.date_time).toLocaleDateString()}</div>}
         <div style={{ fontSize: 13, fontWeight: 500, marginTop: 6, color: 'var(--accent-text)' }}>
           {isFree ? 'Free' : `${unitPrice.toLocaleString()} UZS per person`}
         </div>

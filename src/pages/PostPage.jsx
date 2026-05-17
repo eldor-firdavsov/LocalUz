@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { ArrowLeft } from 'lucide-react'
 
 export default function PostPage() {
   const navigate = useNavigate()
@@ -67,7 +68,7 @@ export default function PostPage() {
     <div className="page-no-nav" style={{ paddingBottom: 40 }}>
       {/* Header */}
       <div className="page-header">
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20 }}>←</button>
+        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-primary)' }}><ArrowLeft size={24} /></button>
         <span style={{ fontSize: 16, fontWeight: 500 }}>Create Activity</span>
         <div style={{ width: 24 }} />
       </div>

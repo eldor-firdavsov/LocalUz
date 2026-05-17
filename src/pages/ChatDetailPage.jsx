@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { ArrowLeft, Hand, Send } from 'lucide-react'
 
 export default function ChatDetailPage() {
   const { conversationId } = useParams()
@@ -126,7 +127,7 @@ export default function ChatDetailPage() {
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div className="page-header" style={{ borderBottom: '0.5px solid var(--border)' }}>
-        <button onClick={() => navigate('/chat')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20 }}>←</button>
+        <button onClick={() => navigate('/chat')} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-primary)' }}><ArrowLeft size={24} /></button>
         <span style={{ fontSize: 16, fontWeight: 500 }}>{otherUser?.full_name || 'Chat'}</span>
         {otherUser ? (
           <div className="avatar" style={{
@@ -147,8 +148,9 @@ export default function ChatDetailPage() {
             }} />
           ))
         ) : messages.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-hint)', fontSize: 13 }}>
-            No messages yet. Say hello! 👋
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-hint)', fontSize: 13, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <Hand size={32} style={{ opacity: 0.5 }} />
+            <span>No messages yet. Say hello!</span>
           </div>
         ) : (
           messages.map((msg, i) => {
@@ -186,8 +188,8 @@ export default function ChatDetailPage() {
         <button
           onClick={sendMessage}
           className="btn btn-primary"
-          style={{ width: 42, height: 42, borderRadius: '50%', padding: 0, fontSize: 16, flexShrink: 0 }}
-        >➤</button>
+          style={{ width: 42, height: 42, borderRadius: '50%', padding: 0, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        ><Send size={18} /></button>
       </div>
     </div>
   )

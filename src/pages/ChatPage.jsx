@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { MessageCircle, Hand } from 'lucide-react'
 
 function timeAgo(dateStr) {
   if (!dateStr) return ''
@@ -63,10 +64,10 @@ export default function ChatPage() {
         </div>
       ) : conversations.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px 24px' }}>
-          <div style={{ fontSize: 40 }}>💬</div>
-          <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 12 }}>No conversations yet</div>
-          <div style={{ fontSize: 13, color: 'var(--text-hint)', marginTop: 4 }}>
-            Join an activity and message someone! 👋
+          <MessageCircle size={48} style={{ margin: '0 auto', color: 'var(--text-hint)' }} />
+          <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 16 }}>No conversations yet</div>
+          <div style={{ fontSize: 13, color: 'var(--text-hint)', marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            Join an activity and message someone! <Hand size={16} />
           </div>
         </div>
       ) : (

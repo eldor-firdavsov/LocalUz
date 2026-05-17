@@ -6,6 +6,7 @@ import BottomNav from '../components/BottomNav'
 import { ACTIVITIES } from '../data'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import { ArrowLeft, Calendar, MapPin, Users, Wallet, MessageCircle } from 'lucide-react'
 
 const pinIcon = L.divIcon({
   className: '',
@@ -81,7 +82,7 @@ export default function DetailPage() {
     <div className="page" style={{ paddingBottom: 130 }}>
       {/* Sticky Header */}
       <div className="page-header">
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20 }}>←</button>
+        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', color: 'var(--text-primary)' }}><ArrowLeft size={24} /></button>
         <span style={{ fontSize: 14, fontWeight: 500 }}>Activity</span>
         <div style={{ width: 24 }} />
       </div>
@@ -103,11 +104,11 @@ export default function DetailPage() {
         <div className="divider" />
 
         {/* Details */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>📅&ensp;{item.date_time}</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>📍&ensp;{item.location_name}</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>👥&ensp;{item.spots_left} of {item.spots_total} spots left</div>
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>💰&ensp;{priceLabel}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8 }}><Calendar size={16} /> {item.date_time}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8 }}><MapPin size={16} /> {item.location_name}</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8 }}><Users size={16} /> {item.spots_left} of {item.spots_total} spots left</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 8 }}><Wallet size={16} /> {priceLabel}</div>
         </div>
 
         {/* Full Description */}
@@ -143,8 +144,8 @@ export default function DetailPage() {
             </div>
           </div>
           {item.host_id && item.host_id !== user?.id && (
-            <button className="btn btn-outline" style={{ width: '100%', marginTop: 10, padding: '10px 0' }}
-              onClick={() => handleMessage(item.host_id)}>💬 Message host</button>
+            <button className="btn btn-outline" style={{ width: '100%', marginTop: 10, padding: '10px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+              onClick={() => handleMessage(item.host_id)}><MessageCircle size={18} /> Message host</button>
           )}
         </div>
       </div>
